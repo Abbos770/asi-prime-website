@@ -44,8 +44,9 @@ The form posts to `/api/inquiry` on the same site. That endpoint formats the inq
 chat through a bot. The bot token stays on the server: it is never in a `VITE_*` variable or in the browser bundle.
 
 - `server/inquiry-relay.mjs`: validation, HTML-escaped message formatting, sending (shared code).
-- `functions/api/inquiry.js`: Cloudflare Pages Function serving `/api/inquiry` in production
-  (same-origin only, 20 KB body limit, 5 requests per 10 minutes per IP).
+- `functions/api/inquiry.js`: the `/api/inquiry` handler (same-origin only, 20 KB body limit,
+  5 requests per 10 minutes per IP). Runs as a Pages Function, or through `server/worker-entry.mjs`
+  when deployed as a Worker (`wrangler.jsonc`).
 - `vite.config.ts`: the same endpoint during `npm run dev` and `npm run preview`.
 
 **1. Create the bot.** In Telegram open @BotFather, send `/newbot`, choose a name, copy the token.
@@ -68,9 +69,9 @@ TELEGRAM_CHAT_ID=123456789
 
 Restart `npm run dev`, submit the contact form, and the message arrives in Telegram.
 
-**4. Production (Cloudflare Pages).** In the Pages project open *Settings → Variables and Secrets*, add
+**4. Production (Cloudflare).** In the Worker (or Pages) project open *Settings → Variables and Secrets*, add
 `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as **Secret** for Production, then redeploy
-(*Deployments → … → Retry deployment*). Pages picks up `functions/` automatically.
+(or push any commit).
 
 ## Content rules
 
@@ -87,7 +88,8 @@ Restart `npm run dev`, submit the contact form, and the message arrives in Teleg
 
 `dist/` is a static site. The build pre-renders an HTML file per route (`/about/index.html`,
 `/sweets/<product>/index.html`, …) with its own title, description, Open Graph and JSON-LD, plus `404.html`.
-Recommended: Cloudflare Pages connected to the GitHub repository (build command `npm run build`, output
-`dist`, environment variable `NODE_VERSION=22`), which also runs `functions/api/inquiry.js`. Any other
+Recommended: Cloudflare Workers connected to the GitHub repository (*Workers & Pages → Create application →
+From Git repository*, Worker name `asi-prime`, build command `npm run build`, deploy command `npx wrangler deploy`,
+build variable `NODE_VERSION=22`). `wrangler.jsonc` serves `dist/` and routes `/api/inquiry` to the relay. Any other
 static host works for the site itself (Netlify, Vercel, nginx), but then the inquiry endpoint must be provided separately. For nginx use
 `try_files $uri $uri/ /index.html;`.

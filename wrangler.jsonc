@@ -1,0 +1,15 @@
+{
+  // Cloudflare Workers deployment: the built site (dist/) plus the /api/inquiry Telegram relay.
+  // Secrets (Settings → Variables and Secrets): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+  "name": "asi-prime",
+  "main": "server/worker-entry.mjs",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+}
