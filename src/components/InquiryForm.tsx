@@ -134,7 +134,16 @@ export function InquiryForm({ initialType = '' }: { initialType?: InquiryType | 
         }),
         signal: ctrl.signal,
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        // No relay deployed on this host, or it has no Telegram credentials yet:
+        // say so honestly instead of showing a generic delivery error.
+        const info = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (res.status === 404 || res.status === 405 || res.status === 501 || info?.error === 'not_configured') {
+          setStatus('not-configured');
+          return;
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
       if (includeCart) clear();
       setStatus('success');
     } catch {

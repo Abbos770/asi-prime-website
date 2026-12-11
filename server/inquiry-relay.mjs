@@ -1,5 +1,5 @@
 // Shared logic that turns a website inquiry into a Telegram message.
-// Used by the Cloudflare Worker (server/worker.mjs) in production and by the
+// Used by the Cloudflare Pages Function (functions/api/inquiry.js) in production and by the
 // Vite dev/preview server (vite.config.ts) locally. The bot token is only ever
 // read on the server side: it must never be put in a VITE_* variable.
 

@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv, type Plugin, type Connect } from 'vite';
 import react from '@vitejs/plugin-react';
-// @ts-expect-error plain JS module shared with the Cloudflare Worker
+// @ts-expect-error plain JS module shared with the Cloudflare Pages Function
 import { relayInquiry } from './server/inquiry-relay.mjs';
 
 /**

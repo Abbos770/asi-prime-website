@@ -17,7 +17,8 @@ npm run preview    # serve the production build, http://localhost:4173
 | Variable | Purpose |
 | --- | --- |
 | `SITE_URL` | Public origin, e.g. `https://www.example.uz`. Needed for `sitemap.xml`, canonical URLs and absolute Open Graph links. Without it the build still works but skips the sitemap. |
-| `VITE_INQUIRY_ENDPOINT` | URL that receives inquiry/quotation forms as JSON `POST`. Until it is set, the form validates and then honestly tells the visitor that online sending is not connected, offering to copy the text or call. |
+| `VITE_INQUIRY_ENDPOINT` | Where the form posts (JSON). Default `/api/inquiry` on the same site; `off` disables online sending. If the endpoint is absent or has no Telegram credentials, the form honestly tells the visitor that online sending is not connected and offers to copy the text or call. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Server-side only (never `VITE_`). Bot that receives inquiries; several chat IDs may be comma-separated. |
 | `VITE_INSTAGRAM_URL` | Official Instagram profile. The Instagram link (footer + contacts) is hidden until it is set. |
 
 Rebuild after changing any value. Phone number lives in `src/config/site.ts` (taken from catalog page 10: +998 88 199 02 90).
@@ -39,46 +40,37 @@ Any 2xx response is treated as delivered; anything else shows an error with retr
 
 ### Receiving inquiries in Telegram
 
-The form posts to a small relay that formats the inquiry and sends it to a Telegram chat through a bot.
-The bot token stays on the server: it is never in a `VITE_*` variable or in the browser bundle.
+The form posts to `/api/inquiry` on the same site. That endpoint formats the inquiry and sends it to a Telegram
+chat through a bot. The bot token stays on the server: it is never in a `VITE_*` variable or in the browser bundle.
 
 - `server/inquiry-relay.mjs`: validation, HTML-escaped message formatting, sending (shared code).
-- `server/worker.mjs` + `server/wrangler.toml`: Cloudflare Worker for production (CORS restricted to
-  `ALLOWED_ORIGINS`, 20 KB body limit, 5 requests per 10 minutes per IP).
-- `vite.config.ts`: the same relay at `/api/inquiry` during `npm run dev` and `npm run preview`.
+- `functions/api/inquiry.js`: Cloudflare Pages Function serving `/api/inquiry` in production
+  (same-origin only, 20 KB body limit, 5 requests per 10 minutes per IP).
+- `vite.config.ts`: the same endpoint during `npm run dev` and `npm run preview`.
 
 **1. Create the bot.** In Telegram open @BotFather, send `/newbot`, choose a name, copy the token.
 
-**2. Find the chat ID.** Send any message to the new bot (or add the bot to a staff group and write there), then:
+**2. Find the chat ID.** Send any message to the new bot (or add the bot to a staff group and write there),
+put the token in `.env.local` as `TELEGRAM_BOT_TOKEN=...`, then run:
 
 ```powershell
 node scripts/telegram-chat-id.mjs
 ```
 
-It reads `TELEGRAM_BOT_TOKEN` from `.env.local` and prints the chat IDs (group IDs start with `-`).
+It prints the chat IDs (group IDs start with `-`).
 
-**3. Test locally.** Create `.env.local` (git-ignored):
+**3. Test locally.** `.env.local` (git-ignored):
 
 ```
-VITE_INQUIRY_ENDPOINT=/api/inquiry
 TELEGRAM_BOT_TOKEN=123456:ABC...
 TELEGRAM_CHAT_ID=123456789
 ```
 
 Restart `npm run dev`, submit the contact form, and the message arrives in Telegram.
 
-**4. Production.** A free Cloudflare account is enough:
-
-```powershell
-cd server
-npx wrangler login
-npx wrangler secret put TELEGRAM_BOT_TOKEN
-npx wrangler secret put TELEGRAM_CHAT_ID
-npx wrangler deploy
-```
-
-Put the site's domain in `ALLOWED_ORIGINS` in `server/wrangler.toml` before deploying (empty allows any
-origin). Then build the site with `VITE_INQUIRY_ENDPOINT=<worker URL>`.
+**4. Production (Cloudflare Pages).** In the Pages project open *Settings → Variables and Secrets*, add
+`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` as **Secret** for Production, then redeploy
+(*Deployments → … → Retry deployment*). Pages picks up `functions/` automatically.
 
 ## Content rules
 
@@ -95,5 +87,7 @@ origin). Then build the site with `VITE_INQUIRY_ENDPOINT=<worker URL>`.
 
 `dist/` is a static site. The build pre-renders an HTML file per route (`/about/index.html`,
 `/sweets/<product>/index.html`, …) with its own title, description, Open Graph and JSON-LD, plus `404.html`.
-Any static host works (Netlify, Vercel, Cloudflare Pages, nginx). For nginx use
+Recommended: Cloudflare Pages connected to the GitHub repository (build command `npm run build`, output
+`dist`, environment variable `NODE_VERSION=22`), which also runs `functions/api/inquiry.js`. Any other
+static host works for the site itself (Netlify, Vercel, nginx), but then the inquiry endpoint must be provided separately. For nginx use
 `try_files $uri $uri/ /index.html;`.
