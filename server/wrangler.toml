@@ -1,0 +1,11 @@
+name = "asi-prime-inquiry"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Site origins allowed to send inquiries (comma-separated). Set your real domain before going live.
+ALLOWED_ORIGINS = ""
+
+# Secrets are NOT stored here. Set them with:
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN
+#   npx wrangler secret put TELEGRAM_CHAT_ID
