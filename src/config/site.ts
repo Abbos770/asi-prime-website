@@ -7,8 +7,8 @@
 export const SITE = {
   name: 'A.S.I PRIME',
   /** Official phone number as printed on catalog page 10. */
-  phoneE164: '+998881990290',
-  phoneDisplay: '+998 88 199 02 90',
+  phoneE164: '+998946017070',
+  phoneDisplay: '+998 94 601 70 70',
   /** Official Instagram URL — set VITE_INSTAGRAM_URL. Hidden when empty. */
   instagramUrl: (import.meta.env.VITE_INSTAGRAM_URL as string | undefined)?.trim() || '',
   /**

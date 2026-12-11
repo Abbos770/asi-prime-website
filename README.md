@@ -21,7 +21,7 @@ npm run preview    # serve the production build, http://localhost:4173
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Server-side only (never `VITE_`). Bot that receives inquiries; several chat IDs may be comma-separated. |
 | `VITE_INSTAGRAM_URL` | Official Instagram profile. The Instagram link (footer + contacts) is hidden until it is set. |
 
-Rebuild after changing any value. Phone number lives in `src/config/site.ts` (taken from catalog page 10: +998 88 199 02 90).
+Rebuild after changing any value. Phone number lives in `src/config/site.ts` (+998 94 601 70 70, confirmed by the owner; the catalog artwork itself still shows the older printed number and is left unchanged). It is also repeated in `scripts/postbuild.mjs` (structured data).
 
 ### Inquiry payload
 

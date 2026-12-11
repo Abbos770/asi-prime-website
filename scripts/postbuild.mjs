@@ -29,7 +29,7 @@ function readEnv() {
 }
 const env = readEnv();
 const SITE_URL = (env.SITE_URL || '').replace(/\/+$/, '');
-const PHONE = '+998881990290';
+const PHONE = '+998946017070';
 const INSTAGRAM = (env.VITE_INSTAGRAM_URL || '').trim();
 
 // Pull product data straight from the TypeScript source (simple, dependency-free parse)
