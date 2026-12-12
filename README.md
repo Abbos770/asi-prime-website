@@ -86,6 +86,21 @@ Restart `npm run dev`, submit the contact form, and the message arrives in Teleg
 
 ## Deploying
 
+### Firebase (main site: https://asi-prime.web.app)
+
+Double-click `deploy.cmd` (a launcher is also on the desktop). It installs packages on first run, signs in to
+Firebase (`npx firebase login`, browser), builds, and runs `npx firebase deploy --only hosting,firestore`.
+Settings: `firebase.json` (hosting, clean URLs, cache headers), `.firebaserc` (project `asi-prime`),
+`firestore.rules`. Public build values (Firebase web config, `SITE_URL`, inquiry endpoint) are in `.env.production`.
+
+- Customer accounts: Firebase Authentication (Email/Password and Google), page `/account`.
+- Every inquiry is stored in Firestore `inquiries` (guests: `uid: null`); profiles in `users/{uid}`.
+  Customers read only their own inquiries; the owner sees all of them in the Firebase console.
+- Telegram notifications still go through the Cloudflare Worker (`/api/inquiry`), which allows the Firebase
+  origins via `ALLOWED_ORIGINS` in `wrangler.jsonc`.
+
+### Cloudflare
+
 `dist/` is a static site. The build pre-renders an HTML file per route (`/about/index.html`,
 `/sweets/<product>/index.html`, …) with its own title, description, Open Graph and JSON-LD, plus `404.html`.
 Recommended: Cloudflare Workers connected to the GitHub repository (*Workers & Pages → Create application →
