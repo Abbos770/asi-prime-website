@@ -11,5 +11,9 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  "vars": {
+    // Other sites allowed to send inquiries to /api/inquiry (the Firebase Hosting domains).
+    "ALLOWED_ORIGINS": "https://asi-prime.web.app,https://asi-prime.firebaseapp.com"
+  },
   "observability": { "enabled": true }
 }
