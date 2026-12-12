@@ -6,3 +6,6 @@ dist
 *.tsbuildinfo
 .claude/
 .wrangler/
+.firebase/
+firebase-debug.log
+firestore-debug.log

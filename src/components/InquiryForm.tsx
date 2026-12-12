@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import { useCart } from '../state/cart';
 import { useUi } from '../state/ui';
 import { SITE, telHref } from '../config/site';
+import { useAuth } from '../state/auth';
 
 export const INQUIRY_TYPES = ['quote', 'distribution', 'wholesale', 'retail', 'supermarket', 'importExport', 'other'] as const;
 export type InquiryType = (typeof INQUIRY_TYPES)[number];
@@ -26,6 +27,7 @@ export function InquiryForm({ initialType = '' }: { initialType?: InquiryType | 
   const { t, lang } = useI18n();
   const { lines, clear } = useCart();
   const { setCartOpen } = useUi();
+  const auth = useAuth();
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<Values>({ name: '', phone: '', email: '', company: '', type: initialType, message: '', website: '' });
@@ -37,6 +39,19 @@ export function InquiryForm({ initialType = '' }: { initialType?: InquiryType | 
   useEffect(() => {
     if (initialType) setValues((v) => ({ ...v, type: initialType }));
   }, [initialType]);
+
+  // Signed-in customers: fill empty contact fields from their profile.
+  useEffect(() => {
+    const pr = auth.profile;
+    if (!pr) return;
+    setValues((v) => ({
+      ...v,
+      name: v.name || pr.name,
+      phone: v.phone || pr.phone,
+      email: v.email || pr.email,
+      company: v.company || pr.company,
+    }));
+  }, [auth.profile]);
 
   const boxRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -107,49 +122,52 @@ export function InquiryForm({ initialType = '' }: { initialType?: InquiryType | 
     }
     if (values.website) return; // honeypot: silently ignore bots
 
-    if (!SITE.inquiryEndpoint) {
-      setStatus('not-configured');
-      return;
-    }
-
     setStatus('sending');
-    const ctrl = new AbortController();
-    const timer = window.setTimeout(() => ctrl.abort(), 15000);
-    try {
-      const res = await fetch(SITE.inquiryEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          phone: values.phone.trim(),
-          email: values.email.trim() || null,
-          company: values.company.trim() || null,
-          type: values.type,
-          message: values.message.trim(),
-          cart: includeCart ? cartSummary : [],
-          language: lang,
-          page: window.location.href,
-          submittedAt: new Date().toISOString(),
-          text: plainText,
-        }),
-        signal: ctrl.signal,
-      });
-      if (!res.ok) {
-        // No relay deployed on this host, or it has no Telegram credentials yet:
-        // say so honestly instead of showing a generic delivery error.
+    const record = {
+      name: values.name.trim(),
+      phone: values.phone.trim(),
+      email: values.email.trim() || null,
+      company: values.company.trim() || null,
+      type: values.type,
+      message: values.message.trim(),
+      cart: includeCart ? cartSummary : [],
+      language: lang,
+      page: window.location.href,
+    };
+
+    // 1) Save to Firestore (when Firebase is configured) and 2) notify Telegram, in parallel.
+    const saved = auth.recordInquiry(record);
+    const notified = (async (): Promise<'ok' | 'off' | 'fail'> => {
+      if (!SITE.inquiryEndpoint) return 'off';
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), 15000);
+      try {
+        const res = await fetch(SITE.inquiryEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...record, submittedAt: new Date().toISOString(), text: plainText }),
+          signal: ctrl.signal,
+        });
+        if (res.ok) return 'ok';
+        // No relay on this host, or it has no Telegram credentials yet.
         const info = (await res.json().catch(() => null)) as { error?: string } | null;
-        if (res.status === 404 || res.status === 405 || res.status === 501 || info?.error === 'not_configured') {
-          setStatus('not-configured');
-          return;
-        }
-        throw new Error(`HTTP ${res.status}`);
+        if (res.status === 404 || res.status === 405 || res.status === 501 || info?.error === 'not_configured') return 'off';
+        return 'fail';
+      } catch {
+        return 'fail';
+      } finally {
+        window.clearTimeout(timer);
       }
+    })();
+
+    const [stored, sent] = await Promise.all([saved, notified]);
+    if (stored || sent === 'ok') {
       if (includeCart) clear();
       setStatus('success');
-    } catch {
+    } else if (!auth.enabled && sent === 'off') {
+      setStatus('not-configured');
+    } else {
       setStatus('error');
-    } finally {
-      window.clearTimeout(timer);
     }
   };
 

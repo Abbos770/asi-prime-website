@@ -1051,3 +1051,47 @@ main { display: block; outline: none; min-height: 60vh; }
   }
   .hero__flake, .fx-embers, .fx-smoke, .fx-sparkles { display: none; }
 }
+
+/* ---------- Customer account ---------- */
+.account-btn.is-signed-in { color: var(--gold-300); }
+.account-btn.is-signed-in::after { content: ''; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 2px var(--navy-900); }
+.account-btn { position: relative; }
+.mobile-menu__account { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--white); }
+
+.account { min-height: 90vh; padding: calc(var(--header-h) + 48px) 0 96px; background: radial-gradient(60% 50% at 50% 0%, rgba(36, 69, 127, 0.55), transparent 70%), var(--navy-950); color: var(--white); }
+.account__inner { display: grid; justify-items: center; gap: 18px; }
+.account .eyebrow { color: var(--gold-300); }
+.account .page-loading { min-height: 30vh; padding-top: 0; }
+.account__card { width: 100%; max-width: 480px; padding: clamp(22px, 3.4vw, 36px); border-radius: calc(var(--radius) + 4px); background: var(--white); color: var(--ink); box-shadow: var(--shadow-lg); border: 1px solid rgba(176, 129, 51, 0.25); display: grid; gap: 16px; align-content: start; }
+.account__card h2 { font-family: var(--font-display); font-size: 1.45rem; }
+.account__title { font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.15; }
+.account__lead { color: var(--ink-soft); font-size: 0.95rem; }
+.account__tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--cream-2); }
+.account__tabs button { height: 42px; border-radius: 999px; font-weight: 700; color: var(--ink-soft); transition: background 0.2s, color 0.2s; }
+.account__tabs button.is-active { background: var(--white); color: var(--ink); box-shadow: 0 4px 14px -6px rgba(11, 21, 48, 0.35); }
+.account__google { width: 100%; justify-content: center; gap: 10px; color: var(--ink); border-color: rgba(11, 21, 48, 0.18); }
+.account__or { display: flex; align-items: center; gap: 12px; color: var(--ink-soft); font-size: 0.85rem; }
+.account__or::before, .account__or::after { content: ''; flex: 1; height: 1px; background: rgba(11, 21, 48, 0.12); }
+.account__submit { width: 100%; justify-content: center; }
+.account__forgot { justify-self: center; font-size: 0.9rem; }
+.account__notice { display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: #eef8f1; color: #1f6b43; font-weight: 600; font-size: 0.92rem; }
+.account__privacy { font-size: 0.8rem; color: var(--ink-soft); text-align: center; }
+.field__hint { font-size: 0.8rem; color: var(--ink-soft); }
+.account__dash { width: 100%; max-width: 1040px; display: grid; gap: 24px; }
+.account__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.account__head .btn--ghost { color: var(--white); border-color: rgba(255, 255, 255, 0.3); }
+.account__email { color: var(--gold-200); opacity: 0.85; margin-top: 4px; word-break: break-all; }
+.account__grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.account__grid .account__card { max-width: none; }
+.account__hist-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.account__empty { color: var(--ink-soft); padding: 18px 0; }
+.account__hist { display: grid; gap: 12px; }
+.account__hist > li { padding: 14px 16px; border-radius: var(--radius-sm); background: var(--cream); border: 1px solid rgba(176, 129, 51, 0.18); display: grid; gap: 8px; }
+.account__hist-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.account__hist-top time { color: var(--ink-soft); font-size: 0.85rem; }
+.account__hist-cart { display: grid; gap: 4px; font-size: 0.9rem; padding-left: 18px; list-style: disc; }
+.account__hist-cart em { color: var(--ink-soft); font-style: normal; }
+.account__hist-msg { font-size: 0.92rem; color: var(--ink-soft); white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 820px) {
+  .account__grid { grid-template-columns: 1fr; }
+}

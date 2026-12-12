@@ -9,6 +9,7 @@ import { useCart } from '../state/cart';
 import { useUi } from '../state/ui';
 import { useModal } from '../hooks/useModal';
 import { SITE, telHref } from '../config/site';
+import { useAuth } from '../state/auth';
 
 export const NAV = [
   { to: '/', key: 'home' },
@@ -22,6 +23,7 @@ export function Header() {
   const { t } = useI18n();
   const { totalUnits } = useCart();
   const { setSearchOpen, setCartOpen } = useUi();
+  const auth = useAuth();
   const { pathname } = useLocation();
   const reduced = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
@@ -77,6 +79,11 @@ export function Header() {
           <button type="button" className="icon-btn" onClick={() => setSearchOpen(true)} aria-label={t.nav.search}>
             <Icon name="search" />
           </button>
+          {auth.enabled && (
+            <Link to="/account" className={`icon-btn account-btn${auth.user ? ' is-signed-in' : ''}`} aria-label={t.nav.account} title={t.nav.account}>
+              <Icon name="user" />
+            </Link>
+          )}
           <button type="button" className="icon-btn cart-btn" onClick={() => setCartOpen(true)} aria-label={`${t.nav.cart} (${totalUnits})`}>
             <Icon name="cart" />
             <AnimatePresence>
@@ -145,6 +152,11 @@ export function Header() {
               </ul>
             </nav>
             <div className="mobile-menu__bottom container">
+              {auth.enabled && (
+                <Link to="/account" className="mobile-menu__account">
+                  <Icon name="user" size={18} /> {t.nav.account}
+                </Link>
+              )}
               <LanguageSwitcher />
               <a className="mobile-menu__phone" href={telHref}>
                 <Icon name="phone" size={18} /> {SITE.phoneDisplay}

@@ -10,12 +10,14 @@ import { I18nProvider } from './i18n/I18nProvider';
 import { CartProvider } from './state/cart';
 import { UiProvider } from './state/ui';
 import { ToastProvider } from './state/toast';
+import { AuthProvider } from './state/auth';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <MotionConfig reducedMotion="user">
         <I18nProvider>
+          <AuthProvider>
           <CartProvider>
             <UiProvider>
               <ToastProvider>
@@ -23,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
               </ToastProvider>
             </UiProvider>
           </CartProvider>
+          </AuthProvider>
         </I18nProvider>
       </MotionConfig>
     </BrowserRouter>

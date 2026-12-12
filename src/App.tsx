@@ -15,6 +15,7 @@ const Category = lazy(() => import('./pages/Category'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
 const Contacts = lazy(() => import('./pages/Contacts'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const Account = lazy(() => import('./pages/Account'));
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -86,6 +87,7 @@ export default function App() {
                 <Route path="/sweets/:slug" element={<ProductPage category="sweets" />} />
                 <Route path="/snacks/:slug" element={<ProductPage category="snacks" />} />
                 <Route path="/contacts" element={<Contacts />} />
+                <Route path="/account" element={<Account />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>

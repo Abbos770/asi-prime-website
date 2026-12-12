@@ -108,6 +108,17 @@ for (const page of pages) {
   writeFileSync(out, render(page));
 }
 
+// Customer account page: app shell, not indexed, not in the sitemap
+{
+  const out = join(dist, 'account', 'index.html');
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(
+    out,
+    render({ path: '/account', title: `Shaxsiy kabinet | ${BRAND}`, desc: 'A.S.I PRIME mijozlar kabineti.' })
+      .replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>'),
+  );
+}
+
 // 404 fallback: same app shell, marked noindex
 writeFileSync(
   join(dist, '404.html'),
